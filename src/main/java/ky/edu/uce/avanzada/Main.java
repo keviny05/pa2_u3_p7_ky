@@ -6,19 +6,19 @@ import io.quarkus.runtime.Quarkus;
 import io.quarkus.runtime.QuarkusApplication;
 import io.quarkus.runtime.annotations.QuarkusMain;
 import jakarta.inject.Inject;
-import ky.edu.uce.avanzada.application.PasaporteService;
-import ky.edu.uce.avanzada.application.PersonaService;
-import ky.edu.uce.avanzada.domain.model.Pasaporte;
-import ky.edu.uce.avanzada.domain.model.Persona;
+import ky.edu.uce.avanzada.application.MatriculaService;
+import ky.edu.uce.avanzada.application.VehiculoService;
+import ky.edu.uce.avanzada.domain.model.Matricula;
+import ky.edu.uce.avanzada.domain.model.Vehiculo;
 
 @QuarkusMain
-public class Main implements QuarkusApplication{
+public class Main implements QuarkusApplication {
 
     @Inject
-    private PersonaService personaService;
+    private VehiculoService vehiculoService;
 
-    @Inject 
-    private PasaporteService pasaporteService;
+    @Inject
+    private MatriculaService matriculaService;
 
     public static void main(String[] args) {
         Quarkus.run(Main.class, args);
@@ -26,41 +26,28 @@ public class Main implements QuarkusApplication{
 
     @Override
     public int run(String... args) throws Exception {
-    
 
-        // Insertar persona sin pasaporte
+        // Insertar vehiculo sin matricula
+        Vehiculo vehiculo1 = new Vehiculo();
+        vehiculo1.setMarca("Chevrolet");
+        vehiculo1.setPlaca("PBA-1234");
+        this.vehiculoService.crear(vehiculo1);
 
-        /* 
-        Persona persona1 = new Persona();
-        persona1.setCedula("1714258748");
-        persona1.setNombre("Juan Perez");
+        // Insertar vehiculo con matricula (la cascada guarda el vehiculo)
+        Vehiculo vehiculo2 = new Vehiculo();
+        vehiculo2.setMarca("Kia");
+        vehiculo2.setPlaca("PCD-5678");
 
-        this.personaService.crear(persona1);
-        */
+        Matricula matricula = new Matricula();
+        matricula.setFechaEmision(LocalDate.now());
+        matricula.setNumero("0054");
+        matricula.setVehiculo(vehiculo2);
+        this.matriculaService.crear(matricula);
 
-        //Insertar persona con pasaporte
-
-        /* 
-        Persona persona2 = new Persona();
-        persona2.setCedula("1718871657");
-        persona2.setNombre("Mateo Villena");
-
-        //this.personaService.crear(persona2);
-
-        Pasaporte pasaporte = new Pasaporte();
-        pasaporte.setFechaEmision(LocalDate.now());
-        pasaporte.setNumero("0054");
-        pasaporte.setPersona(persona2);
-
-        this.pasaporteService.crear(pasaporte);
-        */
-
-        Persona persona = this.personaService.buscarporId(2);
-        System.out.println(persona);
-        Pasaporte pasaporte = this.pasaporteService.buscarporId(4);
-        System.out.println(pasaporte);
+        // Buscar por id
+        System.out.println(this.vehiculoService.buscarporId(vehiculo1.getId()));
+        System.out.println(this.matriculaService.buscarporId(matricula.getId()));
 
         return 0;
     }
-
 }
